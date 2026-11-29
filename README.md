@@ -10,6 +10,18 @@ Built for Agent-A-Thon 2026 (Strategic Systems International). Public or made-up
 
 ![The landing page](docs/img/landing.png)
 
+### The example pack, by role
+
+A finished pack on `Zohaib-farooq-dev/shopdesk`, a made-up shop back office with made-up Jira tickets; nothing in it is real company or client data. In real use these links reach each person by email only; they are published here so the judges can open every view without running anything.
+
+| Role | Link |
+|---|---|
+| Team lead | https://handover-pack.vercel.app/run?pack=LATTfzL6&key=PKvZHs8jk11J0qVtAMLscC3jDAE86Dv295K8VM8q |
+| Project director | https://handover-pack.vercel.app/run?pack=LATTfzL6&key=xFg7NFz4rtbAf3Aa8cV-qb1BkzouMvyOrrSUwdmM |
+| Leaving engineer | https://handover-pack.vercel.app/run?pack=LATTfzL6&key=zp5scP4hc-BkJ5WNT-8wxrQCRRpgp9rAAABjsCd6 |
+| Incoming engineer | https://handover-pack.vercel.app/run?pack=LATTfzL6&key=gkb4jpYqbL97ubAov7lJZ2tnu-1ctMe6jMsy8v4Y |
+| HR | https://handover-pack.vercel.app/run?pack=LATTfzL6&key=gDmsbhFhoPF5ms6Wgj10A5UsEWXjaJW76K1ikSsg |
+
 ## Documents and media
 
 | | |
