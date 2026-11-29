@@ -92,7 +92,7 @@ python tests/test_offline.py
 - `LITELLM_BASE_URL`, `LITELLM_API_KEY`, `LITELLM_MODEL`: any OpenAI-compatible gateway; the hackathon LiteLLM values go here. `LITELLM_MODEL_FAST` is a cheaper model for the Quiz Grader only; `LLM_EFFORT` sends `reasoning_effort` on every call.
 - `GITHUB_TOKEN`: a fine-grained personal access token with only "Public repositories (read-only)", for the 5,000 requests an hour quota.
 - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`: pack storage. Without them a run lives in the browser tab only.
-- `SMTP_USER`, `SMTP_PASS`: Gmail with an app password; every link leaves by email. `APP_URL` makes the links absolute.
+- `SMTP_USER`, `SMTP_PASS`: Gmail with an app password; every link leaves by email. `SMTP_PORT=465` (SSL) on Vercel, where Gmail drops the default 587 session; `APP_URL` makes the links absolute.
 - `QSTASH_URL`, `QSTASH_TOKEN`: runs the HR Brief Writer when the lead shares with HR. Locally, where QStash cannot call back, the brief is built inline.
 - `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN`: optional; ticket keys found in titles, branches and commits are fetched from Jira. Without Jira, GitHub issues referenced as `#123` are used.
 - `RUN_LIMIT_HOUR`, `RUN_LIMIT_DAY`, `AUTHOR_EMAIL`, `RUN_COST_ESTIMATE`, `DEMO_PACK_URL`, `COUNTER_MAX_RAISE`: the public demo's guard, the cost check, the example pack's link, the counter-offer ceiling. All documented in [.env.example](.env.example).

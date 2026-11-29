@@ -14,8 +14,10 @@ def send_blocking(to: str, subject: str, text: str) -> None:
     msg = EmailMessage()
     msg["From"], msg["To"], msg["Subject"] = config.MAIL_FROM, to, subject
     msg.set_content(text)
-    with smtplib.SMTP(config.SMTP_HOST, config.SMTP_PORT, timeout=20) as s:
-        s.starttls()
+    # Port 465 is SMTP over SSL from the first byte; 587 upgrades with STARTTLS. Gmail drops 587 sessions at AUTH from cloud networks such as Vercel, so production uses 465.
+    with (smtplib.SMTP_SSL if config.SMTP_PORT == 465 else smtplib.SMTP)(config.SMTP_HOST, config.SMTP_PORT, timeout=20) as s:
+        if config.SMTP_PORT != 465:
+            s.starttls()
         s.login(config.SMTP_USER, config.SMTP_PASS)
         s.send_message(msg)
 
