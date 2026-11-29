@@ -220,7 +220,7 @@ def test_limit_text():
 
 def test_mail_quiet_when_unconfigured():
     from handover import config, mail
-    config.SMTP_USER, config.SMTP_PASS = "", ""
+    config.BREVO_API_KEY, config.MAIL_FROM = "", ""
     assert asyncio.run(mail.send("a@b.c", "s", "t")) is False
 
 

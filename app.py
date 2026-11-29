@@ -316,7 +316,7 @@ async def run_budget(store: Store) -> "LimitReached | None":
         when = nxt.strftime("%I:%M %p").lstrip("0").lower() + " PKT"
     first = (over_day and day == day_limit + 1) or (not over_day and hour == config.RUN_LIMIT_HOUR + 1)
     note = None
-    if first:  # one email per limit crossing; no pack, repo or person in it. Sent after the browser has its answer: SMTP can take seconds.
+    if first:  # one email per limit crossing; no pack, repo or person in it. Sent after the browser has its answer, so a slow mail call never delays it.
         n = day_limit if over_day else config.RUN_LIMIT_HOUR
         note = ("Handover Pack: limit reached",
                         f"Handover Pack has run {WORDS.get(n, str(n)).lower()} handovers {'today' if over_day else 'this hour'}, its {'daily' if over_day else 'hourly'} limit, "
@@ -564,7 +564,7 @@ async def share(pack_id: str, body: ShareRequest, request: Request, key: str = "
     """The only way a link leaves the server: by email, to one person, in one role. The lead's key alone may share.
     HR's share also starts the HR Brief Writer, through QStash so no browser has to wait; locally, where QStash cannot call back, inline."""
     if not config.mail_configured():
-        raise HTTPException(status_code=503, detail="Email is not configured on the server (SMTP_USER, SMTP_PASS).")
+        raise HTTPException(status_code=503, detail="Email is not configured on the server (BREVO_API_KEY, MAIL_FROM).")
     email, me = body.email.strip(), body.me.strip()
     if not EMAIL_RE.match(email) or (me and not EMAIL_RE.match(me)):
         raise HTTPException(status_code=422, detail="That does not look like an email address.")

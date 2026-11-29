@@ -1,32 +1,29 @@
-"""One function: a plain-text email over SMTP (Gmail with an app password). Optional: without SMTP_USER and SMTP_PASS nothing is sent.
+"""One function: a plain-text email through Brevo's transactional API. Optional: without BREVO_API_KEY nothing is sent.
 
+Gmail SMTP was the first sender; it drops the password step from Vercel's network, so the HTTP API replaced it on 2026-11-30.
 Who gets mail is decided per pack in the Share popup, never here. A failed email never fails a request; it returns False.
 """
-import asyncio
-import smtplib
 import traceback
-from email.message import EmailMessage
+from email.utils import parseaddr
+
+import httpx
 
 from . import config
 
-
-def send_blocking(to: str, subject: str, text: str) -> None:
-    msg = EmailMessage()
-    msg["From"], msg["To"], msg["Subject"] = config.MAIL_FROM, to, subject
-    msg.set_content(text)
-    # Port 465 is SMTP over SSL from the first byte; 587 upgrades with STARTTLS. Gmail drops 587 sessions at AUTH from cloud networks such as Vercel, so production uses 465.
-    with (smtplib.SMTP_SSL if config.SMTP_PORT == 465 else smtplib.SMTP)(config.SMTP_HOST, config.SMTP_PORT, timeout=20) as s:
-        if config.SMTP_PORT != 465:
-            s.starttls()
-        s.login(config.SMTP_USER, config.SMTP_PASS)
-        s.send_message(msg)
+BREVO_SEND = "https://api.brevo.com/v3/smtp/email"
 
 
 async def send(to: str, subject: str, text: str) -> bool:
     if not (config.mail_configured() and to):
         return False
+    name, address = parseaddr(config.MAIL_FROM)
+    body = {"sender": {"name": name or "Handover Pack", "email": address}, "to": [{"email": to}], "subject": subject, "textContent": text}
     try:
-        await asyncio.to_thread(send_blocking, to, subject, text)
+        async with httpx.AsyncClient(timeout=20) as http:
+            r = await http.post(BREVO_SEND, headers={"api-key": config.BREVO_API_KEY, "accept": "application/json"}, json=body)
+        if r.status_code >= 300:
+            print(f"mail: Brevo answered {r.status_code}: {r.text[:200]}")  # the key, the sender or the address; never the body
+            return False
         return True
     except Exception:
         traceback.print_exc()

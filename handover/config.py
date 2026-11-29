@@ -41,12 +41,9 @@ JIRA_BASE_URL = os.getenv("JIRA_BASE_URL", "").strip().rstrip("/")
 JIRA_EMAIL = os.getenv("JIRA_EMAIL", "").strip()
 JIRA_API_TOKEN = os.getenv("JIRA_API_TOKEN", "").strip()
 
-# Email: Gmail SMTP with an app password. Who gets mail is set per pack in the Share popup, never here. Optional.
-SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
-SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
-SMTP_USER = os.getenv("SMTP_USER", "").strip()
-SMTP_PASS = os.getenv("SMTP_PASS", "").strip().replace(" ", "")  # Google shows app passwords with spaces
-MAIL_FROM = os.getenv("MAIL_FROM", f"Handover Pack <{SMTP_USER}>").strip()
+# Email: Brevo's transactional API (free tier, no domain needed; the sender address is verified once in Brevo). Who gets mail is set per pack in the Share popup, never here. Optional.
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
+MAIL_FROM = os.getenv("MAIL_FROM", "").strip()  # "Handover Pack <sender@example.com>", the sender verified in Brevo
 APP_URL = os.getenv("APP_URL", "").strip().rstrip("/")  # absolute links in email and the URL QStash calls back; falls back to the request's own host
 QSTASH_URL = os.getenv("QSTASH_URL", "https://qstash.upstash.io").strip().rstrip("/")  # the region's URL from the console; EU is the default
 QSTASH_TOKEN = os.getenv("QSTASH_TOKEN", "").strip()  # Upstash QStash: runs the HR brief after the run, no browser needed
@@ -78,4 +75,4 @@ def llm_configured() -> bool:
 
 
 def mail_configured() -> bool:
-    return bool(SMTP_USER and SMTP_PASS)
+    return bool(BREVO_API_KEY and MAIL_FROM)

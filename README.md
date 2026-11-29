@@ -67,7 +67,7 @@ The same path message by message, and the component map, are in the [documentati
 - **LangGraph** orchestrates the six graph nodes; the three on-demand agents run outside it.
 - **LiteLLM** (or any OpenAI-compatible endpoint) for the model: strict JSON schema output, tools with `tool_choice="auto"`, no `temperature`. Swapping the provider is an environment-variable change. The key's remaining budget is read before a run.
 - **GitHub REST**, read-only, public repositories only; the hourly quota is checked before a run. **Jira Cloud** optional for tickets.
-- **Upstash Redis** keeps one record per pack for 60 days (added for exactly one use case: links by role, the leaver's answers, the quiz score). **Upstash QStash** runs the HR brief off the request path. **Gmail SMTP** sends every link and update.
+- **Upstash Redis** keeps one record per pack for 60 days (added for exactly one use case: links by role, the leaver's answers, the quiz score). **Upstash QStash** runs the HR brief off the request path. **Brevo** (transactional email API) sends every link and update.
 
 Before a run starts the server checks the GitHub quota, the gateway key's budget, and the public demo's hourly and daily limits. Over a limit the page says so and offers the example pack.
 
@@ -92,7 +92,7 @@ python tests/test_offline.py
 - `LITELLM_BASE_URL`, `LITELLM_API_KEY`, `LITELLM_MODEL`: any OpenAI-compatible gateway; the hackathon LiteLLM values go here. `LITELLM_MODEL_FAST` is a cheaper model for the Quiz Grader only; `LLM_EFFORT` sends `reasoning_effort` on every call.
 - `GITHUB_TOKEN`: a fine-grained personal access token with only "Public repositories (read-only)", for the 5,000 requests an hour quota.
 - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`: pack storage. Without them a run lives in the browser tab only.
-- `SMTP_USER`, `SMTP_PASS`: Gmail with an app password; every link leaves by email. `SMTP_PORT=465` (SSL) on Vercel, where Gmail drops the default 587 session; `APP_URL` makes the links absolute.
+- `BREVO_API_KEY`, `MAIL_FROM`: Brevo's transactional email API (free tier, no domain needed) and the sender verified there; every link leaves by email. Gmail SMTP was tried first and Gmail drops the login from Vercel's network. `APP_URL` makes the links absolute.
 - `QSTASH_URL`, `QSTASH_TOKEN`: runs the HR Brief Writer when the lead shares with HR. Locally, where QStash cannot call back, the brief is built inline.
 - `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN`: optional; ticket keys found in titles, branches and commits are fetched from Jira. Without Jira, GitHub issues referenced as `#123` are used.
 - `RUN_LIMIT_HOUR`, `RUN_LIMIT_DAY`, `AUTHOR_EMAIL`, `RUN_COST_ESTIMATE`, `DEMO_PACK_URL`, `COUNTER_MAX_RAISE`: the public demo's guard, the cost check, the example pack's link, the counter-offer ceiling. All documented in [.env.example](.env.example).
@@ -134,7 +134,7 @@ Some pull requests deliberately give no reason for the change, so the Decision A
 | `handover/analysis.py` | Deterministic statistics, the retention rule, evidence verification |
 | `handover/llm.py` | The OpenAI-compatible client, strict schema calls, the tool loop, the key-budget check |
 | `handover/github.py`, `handover/tickets.py` | Read-only GitHub client; GitHub issues and optional Jira |
-| `handover/packs.py`, `handover/store.py`, `handover/queue.py`, `handover/mail.py` | Role views; Upstash Redis; QStash; Gmail SMTP |
+| `handover/packs.py`, `handover/store.py`, `handover/queue.py`, `handover/mail.py` | Role views; Upstash Redis; QStash; Brevo email |
 | `handover/schemas.py`, `handover/config.py` | Output models; every environment variable and budget |
 | `static/` | Landing page, workbench, styles, the agent graph, the logo |
 | `tests/test_offline.py` | Pure helpers and the whole graph with a fake GitHub and a fake model |
