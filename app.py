@@ -167,6 +167,26 @@ async def example_numbers() -> str:
     return NUMBERS_CACHE["html"]
 
 
+async def with_keepalive(source, every: float = 15.0):
+    """Yields the source's items, and None whenever the source has been quiet for `every` seconds (a model call can take 40 s without a byte)."""
+    it = source.__aiter__()
+    pending = asyncio.ensure_future(it.__anext__())
+    try:
+        while True:
+            done, _ = await asyncio.wait({pending}, timeout=every)
+            if not done:
+                yield None
+                continue
+            try:
+                item = pending.result()
+            except StopAsyncIteration:
+                return
+            yield item
+            pending = asyncio.ensure_future(it.__anext__())
+    finally:
+        pending.cancel()
+
+
 def limits_sentence() -> str:
     h, d = config.RUN_LIMIT_HOUR, config.RUN_LIMIT_DAY
     if not (h or d):
@@ -360,7 +380,11 @@ async def run_stream(body: RunRequest) -> AsyncIterator[str]:
         yield sse({"type": "hello", "repo": repo, "leaver": leaver, "agents": AGENTS, "model": config.LLM_MODEL})
         state = {"repo": repo, "leaver": leaver, "max_items": body.max_items, "revisions": 0, "errors": [], "usage": []}
         async with asyncio.timeout(config.RUN_TIMEOUT_S):
-            async for mode, chunk in GRAPH.astream(state, config={"configurable": {"ctx": ctx}}, stream_mode=["custom", "updates"]):
+            async for got in with_keepalive(GRAPH.astream(state, config={"configurable": {"ctx": ctx}}, stream_mode=["custom", "updates"])):
+                if got is None:
+                    yield ": keepalive\n\n"  # a comment frame: the browser ignores it, the connection never sits idle during a long model call
+                    continue
+                mode, chunk = got
                 if mode == "custom":
                     payload = dict(chunk)
                     payload["kind"] = payload.pop("type")
