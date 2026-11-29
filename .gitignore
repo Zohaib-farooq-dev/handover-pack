@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+.vercel/
+.pytest_cache/
+*.log
+.DS_Store
+# anything produced by local experiments on non-public repositories
+scratch/
+# planning notes written for Claude, not for the public repository
+.claude/
+
+# the editable Word source; the PDF is what the repository shows
+docs/Handover-Pack.docx

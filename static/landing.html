@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handover Pack</title>
+<meta name="description" content="What leaves with an engineer, written down before they go. Six agents read their merged pull requests and write the handover, the risks, the questions to ask, a first-week plan with a quiz, and a replacement brief for HR.">
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/static/ui.css">
+<link rel="stylesheet" href="/static/landing.css">
+</head>
+<body class="landing">
+<header class="top">
+<div class="top-inner">
+  <div class="brand">
+    <a class="wordmark" href="/"><svg class="mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="9" width="13" height="6" rx="3" transform="rotate(-35 8.5 12)" fill="currentColor"/><rect x="9" y="9" width="13" height="6" rx="3" transform="rotate(-35 15.5 12)" fill="#1f883d"/></svg>Handover Pack</a>
+  </div>
+</div>
+</header>
+<main class="land">
+  <div class="hero">
+   <div class="hero-text">
+    <h1>What leaves with an engineer, written down before they go.</h1>
+    <p class="for">For the team lead, for whoever takes over, and for HR.</p>
+    <p class="sub">Give it a public repository and the person who is leaving. Six agents read their merged pull requests and write the handover, the risks, the questions to ask before the last day, a first-week plan with a quiz, and a replacement brief for HR. Every claim links to a commit, pull request or ticket.</p>
+    <div class="actions"><a class="button primary" href="/run">Run on a repository</a><a class="button" id="demo-link" href="{{DEMO}}" {{DEMO_HIDDEN}}>Open the example pack</a></div>
+    <p class="note">About three minutes a run. Public repositories only.{{LIMITS}}</p>
+   </div>
+   {{NUMBERS}}
+  </div>
+
+  <section>
+    <h2>How it works</h2>
+    <p class="lead">A LangGraph pipeline. Each agent's steps are visible while it runs; the Reviewer can send the Writer back once.</p>
+    <div class="pipe">
+      <div class="stage"><div class="stagehead">1 · Read</div><div class="agent"><b><span class="dot"></span>Ownership Analyst</b><span>Scans up to 60 merged changes, computes who owns what, picks the ones that matter.</span></div></div>
+      <div class="stage"><div class="stagehead">2 · Understand, in parallel</div><div class="agent"><b><span class="dot"></span>Decision Archaeologist</b><span>Reads the diffs with tools for tickets, patches and file history; recovers the why.</span></div><div class="agent"><b><span class="dot"></span>Risk Auditor</b><span>What breaks when they leave: sole-owned, fragile and infrastructure files.</span></div></div>
+      <div class="stage"><div class="stagehead">3 · Write</div><div class="agent"><b><span class="dot"></span>Handover Writer</b><span>The document itself, every sentence carrying its evidence.</span></div></div>
+      <div class="stage"><div class="stagehead">4 · Check and coach, in parallel</div><div class="agent"><b><span class="dot"></span>Reviewer</b><span>Audits every claim against the evidence, writes the exit questions, sends revisions back.</span></div><div class="agent"><b><span class="dot"></span>Newcomer Coach</b><span>A five-day plan and a self-check quiz.</span></div></div>
+    </div>
+    <p class="more">Three more run on demand: the Quiz Grader when the newcomer checks answers, the HR Brief Writer when the lead shares with HR, and the Counter-offer Analyst when HR enters the figures. The leaver's answers run the Writer once more.</p>
+    <details class="graph">
+      <summary>See the full graph</summary>
+      <div class="panel">
+        {{GRAPH}}
+        <p class="legend"><span class="run">runs every time, in order; side by side means in parallel</span><span class="demand">on demand, dashed</span><span class="pack">the pack</span><span class="person">a person</span></p>
+      </div>
+    </details>
+  </section>
+
+  <section>
+    <h2>Who gets what</h2>
+    <p class="lead">Links go out by email, one per person. Each sees only their part.</p>
+    <div class="roles">
+      <div class="role"><b>Team lead</b><span>Who owned what alone, what breaks first and what to do about it, the decisions with no written reason, the questions to ask before the last day, and every answer, quiz result and update that comes back.</span></div>
+      <div class="role"><b>Leaving engineer</b><span>Only the questions nobody else can answer and the decisions to confirm, on their own link.</span></div>
+      <div class="role"><b>Incoming engineer</b><span>The handover, a five-day plan, and a quiz graded against it.</span></div>
+      <div class="role"><b>HR</b><span>A replacement brief with skills and interview questions, the leaver's exit answers, and a counter-offer call made by a fixed rule HR can read (the offer against current pay and the band), explained by an agent.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Every claim has a receipt</h2>
+    <p class="lead">Every claim points at a pull request, commit, ticket or file. The server checks each one against the history it fetched; anything it cannot find is removed and shown as a count, so nobody follows a made-up link.</p>
+    <div class="receipt">
+      <p>Stock is reserved when an order is paid and released on cancel <b>#5</b>. A later fix stopped double reservation when the paid webhook is replayed <b>#8</b>.</p>
+      <div class="chips"><span><span class="k">PR</span><span class="r">#5</span><span class="t">SHOP-4 Reserve stock when an order is paid, release on cancel</span></span><span><span class="k">PR</span><span class="r">#8</span><span class="t">SHOP-6 Fix double reservation when the paid webhook is replayed</span></span><span><span class="k">File</span><span class="r">app/inventory.py</span></span></div>
+    </div>
+  </section>
+
+  <footer><span>© 2026 Muhammad Zohaib Ali · Handover Pack</span><span>Public repositories only · Packs expire after 60 days · Built with LangGraph</span></footer>
+</main>
+<script src="/static/landing.js" defer></script>
+</body>
+</html>

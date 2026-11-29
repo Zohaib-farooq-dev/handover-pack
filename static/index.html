@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handover Pack</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/ui.css">
+</head>
+<body>
+<header class="top">
+<div class="top-inner">
+  <div class="brand">
+    <h1 class="wordmark"><a href="/"><svg class="mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="9" width="13" height="6" rx="3" transform="rotate(-35 8.5 12)" fill="currentColor"/><rect x="9" y="9" width="13" height="6" rx="3" transform="rotate(-35 15.5 12)" fill="#1f883d"/></svg>Handover Pack</a></h1>
+    <span class="tagline">What leaves with an engineer, written down before they go.</span>
+  </div>
+  <form id="run-form" class="run-form" autocomplete="off">
+    <label>Repository
+      <span class="field"><input id="repo" name="repo" placeholder="Paste the GitHub repository link" required spellcheck="false" autocomplete="off">
+      <div class="examples-panel" id="examples" hidden></div></span>
+    </label>
+    <label>Who is leaving?
+      <select id="leaver" name="leaver" required disabled><option value="">Load the repository to list contributors</option></select>
+    </label>
+    <label class="narrow">Changes to read
+      <input id="max_items" name="max_items" type="number" min="5" max="25" value="10">
+    </label>
+    <button id="load" type="button" class="secondary" title="Fetch the repository and its contributors so you can pick who is leaving">Load repository</button>
+    <button id="run" type="submit" disabled>Run handover</button>
+  </form>
+
+</div>
+</header>
+
+<main class="layout" id="layout">
+  <section class="rail" aria-label="Agent pipeline">
+    <div class="rail-head">
+      <h2>Pipeline</h2>
+      <span id="run-status" class="run-status">Idle</span>
+    </div>
+    <ol id="stations" class="stations"></ol>
+    <details class="runlog" open>
+      <summary>Run log</summary>
+      <ol id="log"></ol>
+    </details>
+    <div class="meter" id="meter"></div>
+  </section>
+
+  <section class="reader" aria-label="Handover pack">
+    <div class="reader-head">
+    <nav class="tabs" id="tabs" aria-label="Pack sections">
+      <button data-tab="overview" class="active" aria-current="page">Overview</button>
+      <button data-tab="ownership">Ownership</button>
+      <button data-tab="decisions">Decisions</button>
+      <button data-tab="risks">Risks</button>
+      <button data-tab="handover">Handover</button>
+      <button data-tab="week">First week</button>
+      <button data-tab="ask">Ask before they go</button>
+      <button data-tab="hr" hidden>HR questions</button>
+      <button data-tab="brief" hidden>Replacement brief</button>
+      <button data-tab="counter" hidden>Counter-offer</button>
+    </nav>
+      <details class="download" id="download-box">
+        <summary><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.5v8m0 0L4.8 6.3M8 9.5l3.2-3.2M2.5 11v2a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Download<svg class="updown" viewBox="0 0 16 16" width="11" height="14" aria-hidden="true"><path d="M4.5 6l3.5-3.5L11.5 6M4.5 10l3.5 3.5L11.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="download-menu"><button type="button" class="dl-item" data-format="md"><b>Markdown file</b><span>The whole pack as .md</span></button><button type="button" class="dl-item" data-format="pdf"><b>PDF…</b><span>The whole pack; pick "Save as PDF" as the destination in the print dialog</span></button></div>
+      </details>
+      <details class="download share" id="share-box">
+        <summary><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2.5 4.5h11v8h-11zM2.5 4.5l5.5 4.5 5.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Share<svg class="updown" viewBox="0 0 16 16" width="11" height="14" aria-hidden="true"><path d="M4.5 6l3.5-3.5L11.5 6M4.5 10l3.5 3.5L11.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <form class="download-menu share-menu" id="share-form" autocomplete="off">
+          <div class="roles" id="roles"><button type="button" data-role="leaver" class="on"><b>Leaving engineer</b><span>the questions only they can answer, decisions to confirm</span></button><button type="button" data-role="newcomer"><b>Incoming engineer</b><span>handover, first week, self-check quiz</span></button><button type="button" data-role="director"><b>Project director</b><span>the whole pack, and the same updates you get</span></button><button type="button" data-role="hr"><b>HR</b><span>replacement brief and the leaver's HR answers; you won't see them</span></button><button type="button" data-role="lead"><b>Team lead (you)</b><span>your own link, for later</span></button></div>
+          <label id="me-field" hidden>Your email, for the updates<input id="me-email" name="lead-address" type="text" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="you@company.com"><small class="field-note" hidden>That does not look like an email address.</small></label>
+          <label>Email<input id="share-email" name="recipient-address" type="text" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@company.com" required><small class="field-note" hidden>That does not look like an email address.</small></label>
+          <button type="submit" id="share-send">Send</button>
+        </form>
+      </details>
+    </div>
+    <div id="panel" class="panel">
+      <div class="empty">
+        <p>Pick a public repository and the person who is leaving. Six agents read their merged changes, recover the reasons behind them, and write the handover, with every claim tied to a commit, pull request or ticket.</p>
+        <p id="kept">Public repositories only. A finished pack is kept for 60 days; its links go out by email only, one per person, from the Share button.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toasts" aria-live="polite"></div>
+<div id="print" class="print" aria-hidden="true"></div>
+<script src="/static/ui.js"></script>
+</body>
+</html>
